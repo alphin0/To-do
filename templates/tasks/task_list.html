@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+      <div>
+        <h1 class="h3 fw-bold mb-1">My Tasks</h1>
+        <p class="text-secondary mb-0">You have {{ count }} incomplete task{{ count|pluralize }}</p>
+      </div>
+      <a href="{% url 'task_create' %}" class="btn btn-primary rounded-pill px-4 shadow-sm hover-scale">
+        <i class="bi bi-plus-lg me-1"></i> New Task
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden fade-in delay-1">
+      <div class="list-group list-group-flush">
+        {% for task in tasks %}
+        <div
+          class="list-group-item p-3 border-bottom-0 d-flex align-items-center task-item {% if task.completed %}bg-body-tertiary{% endif %}">
+          <form method="POST" action="{% url 'task_toggle' task.id %}" class="d-flex align-items-center mb-0 me-3">
+            {% csrf_token %}
+            <button type="submit" class="btn p-0 border-0 bg-transparent text-secondary task-check-btn">
+              {% if task.completed %}
+              <i class="bi bi-check-circle-fill text-success fs-4"></i>
+              {% else %}
+              <i class="bi bi-circle text-secondary fs-4"></i>
+              {% endif %}
+            </button>
+          </form>
+
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex align-items-center mb-1">
+              <a href="{% url 'task_update' task.id %}"
+                class="text-decoration-none text-body fw-medium text-truncate {% if task.completed %}text-decoration-line-through text-secondary{% endif %}">
+                {{ task.title }}
+              </a>
+            </div>
+            {% if task.description %}
+            <p class="mb-0 text-secondary small text-truncate">{{ task.description }}</p>
+            {% endif %}
+            <div class="d-flex gap-2 mt-1">
+              <small class="text-op-50" style="font-size: 0.75rem;">
+                Created {{ task.created_at|date:"M d" }}
+              </small>
+              {% if task.due_date %}
+              <small
+                class="{% if task.due_date < now and not task.completed %}text-danger{% else %}text-info{% endif %}"
+                style="font-size: 0.75rem;">
+                <i class="bi bi-calendar-event me-1"></i>{{ task.due_date|date:"M d, H:i" }}
+              </small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 ms-3">
+            <a href="{% url 'task_update' task.id %}"
+              class="btn btn-icon btn-sm btn-light text-secondary rounded-circle" title="Edit">
+              <i class="bi bi-pencil-fill"></i>
+            </a>
+            <a href="{% url 'task_delete' task.id %}" class="btn btn-icon btn-sm btn-light text-danger rounded-circle"
+              title="Delete">
+              <i class="bi bi-trash-fill"></i>
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+          <div class="mb-3 text-secondary">
+            <i class="bi bi-clipboard-check display-1 opacity-25"></i>
+          </div>
+          <h5 class="fw-normal text-secondary">No tasks found. Start by creating one!</h5>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

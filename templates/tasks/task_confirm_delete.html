@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card border-0 shadow rounded-4 p-4 text-center fade-in">
+      <div class="mb-3 text-warning">
+        <i class="bi bi-exclamation-circle display-1"></i>
+      </div>
+      <h2 class="h4 fw-bold mb-3">Delete Task?</h2>
+      <p class="text-secondary mb-4">Are you sure you want to delete <span class="fw-bold text-body">"{{ task.title }}"
+          </span>? This action cannot be undone.</p>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-danger rounded-pill py-2 fw-medium shadow-sm hover-scale">Yes,
+            Delete</button>
+          <a href="{% url 'task_list' %}" class="btn btn-light rounded-pill py-2 fw-medium text-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
